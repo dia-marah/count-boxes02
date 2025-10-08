@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Count Boxes — Responsif + Suara</title>
+<style>
+  :root {
+    --bg1: #0f172a;
+    --bg2: #1e293b;
+    --accent1: #10b981;
+    --accent2: #22d3ee;
+    --muted: #94a3b8;
+    --text: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; font-family: "Poppins", sans-serif; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 960px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 16px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 14px;
+    animation: rainbowGlow 6s linear infinite;
+    box-shadow: 0 0 25px 5px rgba(255,255,255,0.1);
+  }
+
+  @keyframes rainbowGlow {
+    0% { box-shadow: 0 0 20px 3px #ff0055; }
+    25% { box-shadow: 0 0 25px 3px #ffb300; }
+    50% { box-shadow: 0 0 25px 3px #00ffb3; }
+    75% { box-shadow: 0 0 25px 3px #0077ff; }
+    100% { box-shadow: 0 0 20px 3px #ff00ff; }
+  }
+
+  .panel {
+    background: rgba(255,255,255,0.06);
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 0 10px rgba(255,255,255,0.08);
+  }
+
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .play-area {
+    background: linear-gradient(180deg, #061a2b, #051622);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    height: 480px;
+    border: 1px solid rgba(255,255,255,0.05);
+    box-shadow: 0 0 20px rgba(0,255,255,0.2);
+  }
+
+  button {
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    color: #021;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  button:hover { transform: scale(1.05); }
+  button[disabled] { opacity: .5; cursor: not-allowed; }
+
+  .controls { display: flex; flex-direction: column; gap: 12px; }
+  input, select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: var(--text);
+    font-size: 1rem;
+  }
+
+  .box {
+    position: absolute;
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(255,255,255,0.3);
+    transition: opacity .3s;
+  }
+
+  .log {
+    height: 160px;
+    overflow: auto;
+    padding: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .title { font-weight: 800; font-size: 18px; }
+  .small { font-size: 13px; color: var(--muted); }
+  footer { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  /* 🌈 RESPONSIVE FIX */
+  @media (max-width: 768px) {
+    .wrap {
+      grid-template-columns: 1fr;
+      padding: 10px;
+    }
+    .play-area {
+      height: 340px;
+    }
+    .hud {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .hud .panel {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div>
+    <div class="hud">
+      <div class="panel" style="flex:1">
+        <div class="title">🌈 Count Boxes</div>
+        <div class="small">Hitung jumlah kotak yang muncul setiap ronde.</div>
+      </div>
+      <div class="panel" style="flex:0 0 120px; text-align:center">
+        <div style="font-weight:800; font-size:20px" id="score">0</div>
+        <div class="small">Skor</div>
+      </div>
+      <div class="panel" style="flex:0 0 100px; text-align:center">
+        <div style="font-weight:800; font-size:20px" id="round">0</div>
+        <div class="small">Ronde</div>
+      </div>
+    </div>
+
+    <div class="play-area" id="playArea"></div>
+
+    <footer>🎮 Tekan <strong>Mulai Ronde</strong> lalu tebak jumlah kotak!</footer>
+  </div>
+
+  <aside class="controls">
+    <div class="panel">
+      <div class="title">Mode Permainan</div>
+      <select id="modeSelect" style="margin-top:6px">
+        <option value="easy">🟢 Mudah (1–10 kotak)</option>
+        <option value="medium">🟡 Sedang (10–20 kotak)</option>
+        <option value="hard">🔴 Sulit (20–30 kotak)</option>
+      </select>
+    </div>
+
+    <div class="panel">
+      <div class="title">Kontrol</div>
+      <div style="display:flex; gap:8px; margin-top:8px">
+        <button id="startBtn">Mulai Ronde</button>
+        <button id="nextBtn" disabled>Selanjutnya</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="title">Jawaban</div>
+      <div style="margin-top:8px; display:flex; gap:8px">
+        <input id="answer" type="number" placeholder="Tebak jumlah">
+        <button id="submitBtn" disabled>Submit</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="title">Log</div>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ==== AUDIO ==== -->
+<audio id="bgm" src="bgm.mp3" loop></audio>
+<audio id="sfxStart" src="click.mp3"></audio>
+<audio id="sfxCorrect" src="correct.mp3"></audio>
+<audio id="sfxWrong" src="wrong.mp3"></audio>
+
+<script>
+  const play=document.getElementById('playArea');
+  const startBtn=document.getElementById('startBtn');
+  const submitBtn=document.getElementById('submitBtn');
+  const nextBtn=document.getElementById('nextBtn');
+  const logEl=document.getElementById('log');
+  const scoreEl=document.getElementById('score');
+  const roundEl=document.getElementById('round');
+  const answerEl=document.getElementById('answer');
+  const modeSelect=document.getElementById('modeSelect');
+
+  const bgm=document.getElementById('bgm');
+  const sfxStart=document.getElementById('sfxStart');
+  const sfxCorrect=document.getElementById('sfxCorrect');
+  const sfxWrong=document.getElementById('sfxWrong');
+  bgm.volume=0.5;
+
+  let bgmStarted=false;
+  document.addEventListener('click',()=>{ 
+    if(!bgmStarted){ bgm.play().catch(()=>{}); bgmStarted=true; }
+  });
+
+  let score=0,round=0,currentCount=0,boxes=[],roundActive=false;
+  let visibleDuration=1600;
+
+  function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+  function log(msg){const d=new Date();logEl.innerHTML=`<div>[${d.toLocaleTimeString()}] ${msg}</div>`+logEl.innerHTML;}
+  function clearArea(){boxes.forEach(b=>b.el.remove());boxes=[];}
+  function getModeRange(){
+    if(modeSelect.value==="easy")return [1,10];
+    if(modeSelect.value==="medium")return [10,20];
+    if(modeSelect.value==="hard")return [20,30];
+    return [1,10];
+  }
+
+  function spawnBoxes(n){
+    const w=play.clientWidth,h=play.clientHeight,p=8;
+    for(let i=0;i<n;i++){
+      const el=document.createElement('div');
+      el.className='box';
+      const hue=rand(0,360);
+      el.style.background=`linear-gradient(180deg, hsl(${hue} 70% 60%), hsl(${hue} 70% 50%))`;
+      const x=rand(p,w-44-p),y=rand(p,h-44-p);
+      el.style.left=x+'px';el.style.top=y+'px';
+      play.appendChild(el);boxes.push({el,x,y});
+    }
+  }
+
+  function startRound(){
+    if(roundActive)return;
+    sfxStart.currentTime=0;sfxStart.play();
+    round++;roundEl.textContent=round;
+    clearArea();answerEl.value='';submitBtn.disabled=true;nextBtn.disabled=true;
+    const [minB,maxB]=getModeRange();
+    const n=rand(minB,maxB);
+    currentCount=n;spawnBoxes(n);roundActive=true;
+    log(`🎮 Ronde ${round} dimulai.`);
+    boxes.forEach((b,i)=>{b.el.style.opacity='0';setTimeout(()=>b.el.style.opacity='1',i*50);});
+    setTimeout(()=>{boxes.forEach(b=>b.el.style.opacity='0');submitBtn.disabled=false;nextBtn.disabled=false;},visibleDuration);
+  }
+
+  function submitAnswer(){
+    if(!roundActive)return;
+    const val=parseInt(answerEl.value);
+    if(isNaN(val)){alert('Masukkan angka dulu!');return;}
+    if(val===currentCount){
+      sfxCorrect.currentTime=0;sfxCorrect.play();
+      score+=10;log(`✅ Benar (${val}) +10 poin`);
+    } else {
+      sfxWrong.currentTime=0;sfxWrong.play();
+      score=Math.max(0,score-3);log(`❌ Salah (${val}) — Jawaban: ${currentCount}`);
+    }
+    scoreEl.textContent=score;roundActive=false;submitBtn.disabled=true;
+    boxes.forEach((b,i)=>setTimeout(()=>b.el.style.opacity='1',i*30));
+  }
+
+  startBtn.addEventListener('click',startRound);
+  submitBtn.addEventListener('click',submitAnswer);
+  nextBtn.addEventListener('click',()=>{
+    if(roundActive){log('⏭️ Ronde dilewati.');roundActive=false;boxes.forEach(b=>b.el.style.opacity='1');}
+    else startRound();
+  });
+  answerEl.addEventListener('input',()=>submitBtn.disabled=!answerEl.value);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!submitBtn.disabled)submitBtn.click();
+    if(e.key===' '){e.preventDefault();startBtn.click();}
+  });
+  log('🌈 Game siap! Tekan "Mulai Ronde".');
+</script>
+</body>
+</html>

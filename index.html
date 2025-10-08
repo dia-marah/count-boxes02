@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Count Boxes</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --text: #e2e8f0;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .login-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 30px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 0 25px 5px rgba(255,255,255,0.1),
+                  0 0 50px 10px rgba(255,0,255,0.1),
+                  0 0 70px 15px rgba(0,255,255,0.1);
+      animation: rainbow 6s linear infinite;
+      position: relative;
+    }
+
+    @keyframes rainbow {
+      0% { box-shadow: 0 0 20px 3px #ff0055; }
+      25% { box-shadow: 0 0 25px 3px #ffb300; }
+      50% { box-shadow: 0 0 25px 3px #00ffb3; }
+      75% { box-shadow: 0 0 25px 3px #0077ff; }
+      100% { box-shadow: 0 0 20px 3px #ff00ff; }
+    }
+
+    .title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .profile-pic {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ccc, #888);
+      margin: 0 auto 15px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.4);
+    }
+
+    .profile-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-pic input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+      outline: none;
+      font-size: 1rem;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #10b981, #22d3ee);
+      color: #021;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(255,255,255,0.2);
+    }
+
+    .footer {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <div class="title">✨ Count Boxes ✨</div>
+    <div class="profile-pic" id="profilePic">
+      <img id="profileImage" src="https://pbs.twimg.com/profile_images/1265709913860272128/e1vfQV48_400x400.jpg" alt="Profile">
+      <input type="file" accept="image/*" id="uploadPhoto">
+    </div>
+    <h3>ahmad ibrahim</h3>
+    <p>game ini bisa bikin hilang stres kamu loh</p>
+    <div class="footer">kalau bisa main di lettop atau pc ya</div>
+
+    <input type="text" id="username" placeholder="Masukkan nama kamu">
+    <button id="startBtn">Mulai Main 🎮</button>
+
+    <div class="footer">jangan lupa di bagikan ke teman kamu</div>
+
+    <div class="footer">© 2025 Count Boxes</div>
+    <div class="footer">by:ahmad ibrahim</div>
+  </div>
+
+  <script>
+    const upload = document.getElementById('uploadPhoto');
+    const img = document.getElementById('profileImage');
+    const startBtn = document.getElementById('startBtn');
+    const usernameInput = document.getElementById('username');
+
+    // Ganti foto profil
+    upload.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          img.src = evt.target.result;
+          localStorage.setItem('profilePic', evt.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Simpan data nama & foto ke localStorage, lalu ke game.html
+    startBtn.addEventListener('click', () => {
+      const name = usernameInput.value.trim();
+      if (!name) {
+        alert("Masukkan nama dulu ya 😄");
+        return;
+      }
+      localStorage.setItem('playerName', name);
+      window.location.href = "game.html";
+    });
+
+    // Load foto kalau sudah pernah ganti
+    window.addEventListener('load', () => {
+      const savedPic = localStorage.getItem('profilePic');
+      if (savedPic) img.src = savedPic;
+    });
+  </script>
+
+</body>
+</html>
